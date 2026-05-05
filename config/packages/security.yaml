@@ -19,6 +19,9 @@ security:
             provider: users_in_memory
             http_basic:
                 realm: Odoo Control Plane
+            logout:
+                path: app_logout
+                target: admin
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
