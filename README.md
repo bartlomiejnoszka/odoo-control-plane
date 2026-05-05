@@ -66,12 +66,21 @@ Run the Messenger worker when async jobs are added:
 php bin/console messenger:consume async -vv
 ```
 
+The Ansible runner defaults to local demo simulation:
+
+```text
+ANSIBLE_RUNNER_MODE=simulate
+```
+
+Use `ANSIBLE_RUNNER_MODE=process` when you want the worker to execute `ansible-playbook`.
+
 ## Environment
 
 The default `.env` is local-demo friendly:
 
 - `DATABASE_URL` uses SQLite at `var/app_dev.db`.
 - `MESSENGER_TRANSPORT_DSN` uses Doctrine transport with `auto_setup=1`.
+- `ANSIBLE_RUNNER_MODE` uses `simulate`, so jobs save realistic logs without requiring Ansible.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` define the single demo admin user.
 
 Use `.env.local` for machine-specific overrides. See `.env.local.example`.
