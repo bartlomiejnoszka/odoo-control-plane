@@ -1,0 +1,24 @@
+---
+- name: Ensure Odoo Compose project directory exists
+  ansible.builtin.file:
+    path: "{{ odoo_compose_project_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Ensure Odoo Docker Compose file exists
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ odoo_compose_file }}"
+    mode: "0644"
+
+- name: Restart Odoo Docker Compose project
+  ansible.builtin.command:
+    cmd: "docker compose -p {{ odoo_compose_project_name }} -f {{ odoo_compose_file }} restart"
+    chdir: "{{ odoo_compose_project_dir }}"
+  register: odoo_compose_restart
+  changed_when: odoo_compose_restart.rc == 0
+  when: odoo_compose_available
+
+- name: Report restart result
+  ansible.builtin.debug:
+    msg: "Restart requested for Odoo instance {{ odoo_instance.name }}."

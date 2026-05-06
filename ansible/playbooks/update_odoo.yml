@@ -1,0 +1,8 @@
+---
+- name: Update Docker Compose based Odoo instance
+  hosts: localhost
+  gather_facts: false
+  vars:
+    odoo_compose_action: update
+  roles:
+    - odoo_compose

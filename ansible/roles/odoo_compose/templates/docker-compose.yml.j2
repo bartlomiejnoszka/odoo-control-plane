@@ -1,0 +1,40 @@
+services:
+  db:
+    image: "postgres:15-alpine"
+    container_name: "{{ odoo_compose_project_name }}_db"
+    environment:
+      POSTGRES_DB: "{{ odoo_compose_database_name }}"
+      POSTGRES_USER: "odoo"
+      POSTGRES_PASSWORD: "{{ odoo_compose_db_password }}"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d {{ odoo_compose_database_name }}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    image: "odoo:{{ odoo_compose_odoo_version }}"
+    container_name: "{{ odoo_compose_container_name }}"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: "db"
+      USER: "odoo"
+      PASSWORD: "{{ odoo_compose_db_password }}"
+    labels:
+      com.odoo-control-plane.instance-id: "{{ odoo_instance.id }}"
+      com.odoo-control-plane.instance-name: "{{ odoo_instance.name }}"
+      com.odoo-control-plane.domain: "{{ odoo_compose_domain }}"
+{% if odoo_compose_odoo_port | length > 0 %}
+    ports:
+      - "{{ odoo_compose_odoo_port }}:8069"
+{% endif %}
+    volumes:
+      - odoo-data:/var/lib/odoo
+
+volumes:
+  db-data:
+  odoo-data:

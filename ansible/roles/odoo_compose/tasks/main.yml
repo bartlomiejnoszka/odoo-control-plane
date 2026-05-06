@@ -1,0 +1,34 @@
+---
+- name: Validate requested Odoo Compose action
+  ansible.builtin.assert:
+    that:
+      - odoo_compose_action is defined
+      - odoo_compose_action in ['provision', 'restart', 'update']
+    fail_msg: "Set odoo_compose_action to provision, restart, or update."
+
+- name: Validate instance data from Symfony
+  ansible.builtin.assert:
+    that:
+      - odoo_instance is defined
+      - odoo_instance.id is defined
+      - odoo_instance.name is defined
+    fail_msg: "Symfony must pass an odoo_instance object with at least id and name."
+
+- name: Check Docker Compose availability
+  ansible.builtin.command:
+    cmd: docker compose version
+  register: odoo_compose_probe
+  changed_when: false
+  failed_when: false
+
+- name: Remember Docker Compose availability
+  ansible.builtin.set_fact:
+    odoo_compose_available: "{{ odoo_compose_probe.rc == 0 }}"
+
+- name: Show local demo mode notice when Docker Compose is unavailable
+  ansible.builtin.debug:
+    msg: "Docker Compose is not available. Compose files will be rendered, but Docker commands will be skipped."
+  when: not odoo_compose_available
+
+- name: Run requested Odoo Compose lifecycle action
+  ansible.builtin.include_tasks: "{{ odoo_compose_action }}.yml"

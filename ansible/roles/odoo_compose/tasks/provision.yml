@@ -1,0 +1,24 @@
+---
+- name: Create Odoo Compose project directory
+  ansible.builtin.file:
+    path: "{{ odoo_compose_project_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Render Odoo Docker Compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ odoo_compose_file }}"
+    mode: "0644"
+
+- name: Start Odoo Docker Compose project
+  ansible.builtin.command:
+    cmd: "docker compose -p {{ odoo_compose_project_name }} -f {{ odoo_compose_file }} up -d"
+    chdir: "{{ odoo_compose_project_dir }}"
+  register: odoo_compose_up
+  changed_when: "'Started' in odoo_compose_up.stdout or 'Created' in odoo_compose_up.stdout or 'Recreated' in odoo_compose_up.stdout or 'Running' in odoo_compose_up.stdout"
+  when: odoo_compose_available
+
+- name: Report generated Compose file
+  ansible.builtin.debug:
+    msg: "Odoo instance {{ odoo_instance.name }} is defined at {{ odoo_compose_file }}."

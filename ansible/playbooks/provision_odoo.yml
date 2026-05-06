@@ -1,0 +1,8 @@
+---
+- name: Provision Docker Compose based Odoo instance
+  hosts: localhost
+  gather_facts: false
+  vars:
+    odoo_compose_action: provision
+  roles:
+    - odoo_compose

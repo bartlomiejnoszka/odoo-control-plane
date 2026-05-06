@@ -1,0 +1,11 @@
+---
+odoo_compose_runtime_root: "{{ playbook_dir }}/../runtime"
+odoo_compose_project_name: "{{ odoo_instance.compose_project_name | default('odoo_' ~ odoo_instance.id) }}"
+odoo_compose_container_name: "{{ odoo_instance.container_name | default(odoo_compose_project_name ~ '_odoo') }}"
+odoo_compose_database_name: "{{ odoo_instance.database_name | default(odoo_compose_project_name) }}"
+odoo_compose_domain: "{{ odoo_instance.domain | default('localhost') }}"
+odoo_compose_odoo_version: "{{ odoo_instance.odoo_version | default('17.0') }}"
+odoo_compose_project_dir: "{{ odoo_compose_runtime_root }}/{{ odoo_compose_project_name }}"
+odoo_compose_file: "{{ odoo_compose_project_dir }}/docker-compose.yml"
+odoo_compose_db_password: odoo
+odoo_compose_odoo_port: ""
