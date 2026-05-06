@@ -16,28 +16,109 @@ final class Version20260505202821 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('CREATE TABLE ansible_job (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "action" VARCHAR(40) NOT NULL, status VARCHAR(40) NOT NULL, requested_by VARCHAR(180) DEFAULT NULL, stdout_log CLOB DEFAULT NULL, stderr_log CLOB DEFAULT NULL, exit_code INTEGER DEFAULT NULL, started_at DATETIME DEFAULT NULL, finished_at DATETIME DEFAULT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, odoo_instance_id INTEGER NOT NULL, server_id INTEGER NOT NULL, playbook_id INTEGER NOT NULL, retry_of_id INTEGER DEFAULT NULL, CONSTRAINT FK_9643C4997FA1B350 FOREIGN KEY (odoo_instance_id) REFERENCES odoo_instance (id) NOT DEFERRABLE INITIALLY IMMEDIATE, CONSTRAINT FK_9643C4991844E6B7 FOREIGN KEY (server_id) REFERENCES managed_server (id) NOT DEFERRABLE INITIALLY IMMEDIATE, CONSTRAINT FK_9643C4992DB77442 FOREIGN KEY (playbook_id) REFERENCES ansible_playbook (id) NOT DEFERRABLE INITIALLY IMMEDIATE, CONSTRAINT FK_9643C499A13AEA65 FOREIGN KEY (retry_of_id) REFERENCES ansible_job (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE)');
-        $this->addSql('CREATE INDEX IDX_9643C4997FA1B350 ON ansible_job (odoo_instance_id)');
-        $this->addSql('CREATE INDEX IDX_9643C4991844E6B7 ON ansible_job (server_id)');
-        $this->addSql('CREATE INDEX IDX_9643C4992DB77442 ON ansible_job (playbook_id)');
-        $this->addSql('CREATE INDEX IDX_9643C499A13AEA65 ON ansible_job (retry_of_id)');
-        $this->addSql('CREATE TABLE ansible_playbook (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name VARCHAR(120) NOT NULL, "action" VARCHAR(40) NOT NULL, path VARCHAR(255) NOT NULL, description CLOB DEFAULT NULL, enabled BOOLEAN NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL)');
-        $this->addSql('CREATE TABLE customer (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name VARCHAR(160) NOT NULL, contact_email VARCHAR(180) NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL)');
-        $this->addSql('CREATE TABLE managed_server (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name VARCHAR(120) NOT NULL, hostname VARCHAR(255) NOT NULL, ssh_host VARCHAR(255) NOT NULL, ssh_port INTEGER NOT NULL, ssh_user VARCHAR(80) NOT NULL, ssh_key_path VARCHAR(255) NOT NULL, region VARCHAR(80) DEFAULT NULL, role VARCHAR(80) DEFAULT NULL, cpu_cores INTEGER DEFAULT NULL, memory_mb INTEGER DEFAULT NULL, status VARCHAR(40) NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL)');
-        $this->addSql('CREATE TABLE odoo_instance (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name VARCHAR(120) NOT NULL, domain VARCHAR(255) NOT NULL, odoo_version VARCHAR(40) NOT NULL, status VARCHAR(40) NOT NULL, database_name VARCHAR(120) NOT NULL, admin_email VARCHAR(180) NOT NULL, compose_project_name VARCHAR(120) NOT NULL, container_name VARCHAR(120) NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, last_provisioned_at DATETIME DEFAULT NULL, last_updated_at DATETIME DEFAULT NULL, customer_id INTEGER NOT NULL, server_id INTEGER NOT NULL, CONSTRAINT FK_649AC38D9395C3F3 FOREIGN KEY (customer_id) REFERENCES customer (id) NOT DEFERRABLE INITIALLY IMMEDIATE, CONSTRAINT FK_649AC38D1844E6B7 FOREIGN KEY (server_id) REFERENCES managed_server (id) NOT DEFERRABLE INITIALLY IMMEDIATE)');
-        $this->addSql('CREATE INDEX IDX_649AC38D9395C3F3 ON odoo_instance (customer_id)');
-        $this->addSql('CREATE INDEX IDX_649AC38D1844E6B7 ON odoo_instance (server_id)');
-        $this->addSql('CREATE TABLE messenger_messages (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, body CLOB NOT NULL, headers CLOB NOT NULL, queue_name VARCHAR(190) NOT NULL, created_at DATETIME NOT NULL, available_at DATETIME NOT NULL, delivered_at DATETIME DEFAULT NULL)');
-        $this->addSql('CREATE INDEX IDX_75EA56E0FB7336F0E3BD61CE16BA31DBBF396750 ON messenger_messages (queue_name, available_at, delivered_at, id)');
+        $customer = $schema->createTable('customer');
+        $customer->addColumn('id', 'integer', ['autoincrement' => true]);
+        $customer->addColumn('name', 'string', ['length' => 160]);
+        $customer->addColumn('contact_email', 'string', ['length' => 180]);
+        $customer->addColumn('created_at', 'datetime_immutable');
+        $customer->addColumn('updated_at', 'datetime_immutable');
+        $customer->setPrimaryKey(['id']);
+
+        $server = $schema->createTable('managed_server');
+        $server->addColumn('id', 'integer', ['autoincrement' => true]);
+        $server->addColumn('name', 'string', ['length' => 120]);
+        $server->addColumn('hostname', 'string', ['length' => 255]);
+        $server->addColumn('ssh_host', 'string', ['length' => 255]);
+        $server->addColumn('ssh_port', 'integer');
+        $server->addColumn('ssh_user', 'string', ['length' => 80]);
+        $server->addColumn('ssh_key_path', 'string', ['length' => 255]);
+        $server->addColumn('region', 'string', ['length' => 80, 'notnull' => false]);
+        $server->addColumn('role', 'string', ['length' => 80, 'notnull' => false]);
+        $server->addColumn('cpu_cores', 'integer', ['notnull' => false]);
+        $server->addColumn('memory_mb', 'integer', ['notnull' => false]);
+        $server->addColumn('status', 'string', ['length' => 40]);
+        $server->addColumn('created_at', 'datetime_immutable');
+        $server->addColumn('updated_at', 'datetime_immutable');
+        $server->setPrimaryKey(['id']);
+
+        $playbook = $schema->createTable('ansible_playbook');
+        $playbook->addColumn('id', 'integer', ['autoincrement' => true]);
+        $playbook->addColumn('name', 'string', ['length' => 120]);
+        $playbook->addColumn('action', 'string', ['length' => 40]);
+        $playbook->addColumn('path', 'string', ['length' => 255]);
+        $playbook->addColumn('description', 'text', ['notnull' => false]);
+        $playbook->addColumn('enabled', 'boolean');
+        $playbook->addColumn('created_at', 'datetime_immutable');
+        $playbook->addColumn('updated_at', 'datetime_immutable');
+        $playbook->setPrimaryKey(['id']);
+
+        $instance = $schema->createTable('odoo_instance');
+        $instance->addColumn('id', 'integer', ['autoincrement' => true]);
+        $instance->addColumn('customer_id', 'integer');
+        $instance->addColumn('server_id', 'integer');
+        $instance->addColumn('name', 'string', ['length' => 120]);
+        $instance->addColumn('domain', 'string', ['length' => 255]);
+        $instance->addColumn('odoo_version', 'string', ['length' => 40]);
+        $instance->addColumn('status', 'string', ['length' => 40]);
+        $instance->addColumn('database_name', 'string', ['length' => 120]);
+        $instance->addColumn('admin_email', 'string', ['length' => 180]);
+        $instance->addColumn('compose_project_name', 'string', ['length' => 120]);
+        $instance->addColumn('container_name', 'string', ['length' => 120]);
+        $instance->addColumn('created_at', 'datetime_immutable');
+        $instance->addColumn('updated_at', 'datetime_immutable');
+        $instance->addColumn('last_provisioned_at', 'datetime_immutable', ['notnull' => false]);
+        $instance->addColumn('last_updated_at', 'datetime_immutable', ['notnull' => false]);
+        $instance->setPrimaryKey(['id']);
+        $instance->addIndex(['customer_id'], 'IDX_649AC38D9395C3F3');
+        $instance->addIndex(['server_id'], 'IDX_649AC38D1844E6B7');
+        $instance->addForeignKeyConstraint('customer', ['customer_id'], ['id']);
+        $instance->addForeignKeyConstraint('managed_server', ['server_id'], ['id']);
+
+        $job = $schema->createTable('ansible_job');
+        $job->addColumn('id', 'integer', ['autoincrement' => true]);
+        $job->addColumn('odoo_instance_id', 'integer');
+        $job->addColumn('server_id', 'integer');
+        $job->addColumn('playbook_id', 'integer');
+        $job->addColumn('retry_of_id', 'integer', ['notnull' => false]);
+        $job->addColumn('action', 'string', ['length' => 40]);
+        $job->addColumn('status', 'string', ['length' => 40]);
+        $job->addColumn('requested_by', 'string', ['length' => 180, 'notnull' => false]);
+        $job->addColumn('stdout_log', 'text', ['notnull' => false]);
+        $job->addColumn('stderr_log', 'text', ['notnull' => false]);
+        $job->addColumn('exit_code', 'integer', ['notnull' => false]);
+        $job->addColumn('started_at', 'datetime_immutable', ['notnull' => false]);
+        $job->addColumn('finished_at', 'datetime_immutable', ['notnull' => false]);
+        $job->addColumn('created_at', 'datetime_immutable');
+        $job->addColumn('updated_at', 'datetime_immutable');
+        $job->setPrimaryKey(['id']);
+        $job->addIndex(['odoo_instance_id'], 'IDX_9643C4997FA1B350');
+        $job->addIndex(['server_id'], 'IDX_9643C4991844E6B7');
+        $job->addIndex(['playbook_id'], 'IDX_9643C4992DB77442');
+        $job->addIndex(['retry_of_id'], 'IDX_9643C499A13AEA65');
+        $job->addForeignKeyConstraint('odoo_instance', ['odoo_instance_id'], ['id']);
+        $job->addForeignKeyConstraint('managed_server', ['server_id'], ['id']);
+        $job->addForeignKeyConstraint('ansible_playbook', ['playbook_id'], ['id']);
+        $job->addForeignKeyConstraint('ansible_job', ['retry_of_id'], ['id'], ['onDelete' => 'SET NULL']);
+
+        $messages = $schema->createTable('messenger_messages');
+        $messages->addColumn('id', 'bigint', ['autoincrement' => true]);
+        $messages->addColumn('body', 'text');
+        $messages->addColumn('headers', 'text');
+        $messages->addColumn('queue_name', 'string', ['length' => 190]);
+        $messages->addColumn('created_at', 'datetime');
+        $messages->addColumn('available_at', 'datetime');
+        $messages->addColumn('delivered_at', 'datetime', ['notnull' => false]);
+        $messages->setPrimaryKey(['id']);
+        $messages->addIndex(['queue_name', 'available_at', 'delivered_at', 'id'], 'IDX_75EA56E0FB7336F0E3BD61CE16BA31DBBF396750');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('DROP TABLE ansible_job');
-        $this->addSql('DROP TABLE odoo_instance');
-        $this->addSql('DROP TABLE ansible_playbook');
-        $this->addSql('DROP TABLE customer');
-        $this->addSql('DROP TABLE managed_server');
-        $this->addSql('DROP TABLE messenger_messages');
+        $schema->dropTable('ansible_job');
+        $schema->dropTable('odoo_instance');
+        $schema->dropTable('ansible_playbook');
+        $schema->dropTable('customer');
+        $schema->dropTable('managed_server');
+        $schema->dropTable('messenger_messages');
     }
 }

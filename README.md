@@ -41,6 +41,19 @@ Install PHP dependencies:
 composer install
 ```
 
+Start the local MySQL service, if you use Docker Compose:
+
+```bash
+docker compose up -d database
+```
+
+Create the database and run migrations:
+
+```bash
+php bin/console doctrine:database:create --if-not-exists
+php bin/console doctrine:migrations:migrate
+```
+
 Start the Symfony local web server:
 
 ```bash
@@ -78,7 +91,7 @@ Use `ANSIBLE_RUNNER_MODE=process` when you want the worker to execute `ansible-p
 
 The default `.env` is local-demo friendly:
 
-- `DATABASE_URL` uses SQLite at `var/app_dev.db`.
+- `DATABASE_URL` uses MySQL 8 at `127.0.0.1:3306/odoo-platform`.
 - `MESSENGER_TRANSPORT_DSN` uses Doctrine transport with `auto_setup=1`.
 - `ANSIBLE_RUNNER_MODE` uses `simulate`, so jobs save realistic logs without requiring Ansible.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` define the single demo admin user.
