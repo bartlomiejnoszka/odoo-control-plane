@@ -12,15 +12,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\HasLifecycleCallbacks]
 class OdooInstance
 {
-    public const STATUS_DRAFT = 'draft';
-    public const STATUS_PROVISIONING = 'provisioning';
-    public const STATUS_RUNNING = 'running';
-    public const STATUS_RESTARTING = 'restarting';
-    public const STATUS_UPDATING = 'updating';
-    public const STATUS_FAILED = 'failed';
-    public const STATUS_STOPPED = 'stopped';
+    public const string STATUS_DRAFT = 'draft';
+    public const string STATUS_PROVISIONING = 'provisioning';
+    public const string STATUS_RUNNING = 'running';
+    public const string STATUS_RESTARTING = 'restarting';
+    public const string STATUS_UPDATING = 'updating';
+    public const string STATUS_FAILED = 'failed';
+    public const string STATUS_STOPPED = 'stopped';
 
-    public const STATUSES = [
+    public const array STATUSES = [
         self::STATUS_DRAFT,
         self::STATUS_PROVISIONING,
         self::STATUS_RUNNING,
