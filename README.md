@@ -30,6 +30,7 @@ Backups and restores are intentionally out of scope for the first MVP.
 
 - [Architecture](docs/architecture.md)
 - [Architecture Requirements](docs/architecture-requirements.md)
+- [Interview Demo Notes](docs/interview-demo.md)
 - [Future Prompts](docs/prompts/future-prompts.md)
 - [ADRs](docs/adr)
 
@@ -41,7 +42,7 @@ Install PHP dependencies:
 composer install
 ```
 
-Start the local MySQL service, if you use Docker Compose:
+Start the local MySQL service:
 
 ```bash
 docker compose up -d database
@@ -54,10 +55,25 @@ php bin/console doctrine:database:create --if-not-exists
 php bin/console doctrine:migrations:migrate
 ```
 
+Seed interview demo data:
+
+```bash
+php bin/console app:demo:seed
+```
+
+The seed command is idempotent, so it is safe to rerun when you want to restore
+the demo records.
+
 Start the Symfony local web server:
 
 ```bash
 symfony server:start
+```
+
+If the Symfony CLI is not installed, use PHP's built-in server:
+
+```bash
+php -S 127.0.0.1:8000 -t public
 ```
 
 Open the admin area:
@@ -86,6 +102,33 @@ ANSIBLE_RUNNER_MODE=simulate
 ```
 
 Use `ANSIBLE_RUNNER_MODE=process` when you want the worker to execute `ansible-playbook`.
+
+## Fresh Checkout Demo Script
+
+From a clean clone, the quickest local demo path is:
+
+```bash
+composer install
+docker compose up -d database
+php bin/console doctrine:database:create --if-not-exists
+php bin/console doctrine:migrations:migrate --no-interaction
+php bin/console app:demo:seed
+symfony server:start
+```
+
+In a second terminal, process queued jobs:
+
+```bash
+php bin/console messenger:consume async -vv
+```
+
+Demo path:
+
+- Open `http://127.0.0.1:8000/admin`.
+- Use `admin@example.com` / `admin`.
+- Provision `Retail Staging`.
+- Restart or update `Acme Production`.
+- Retry the failed job for `Acme Failed Upgrade`.
 
 ## Environment
 
