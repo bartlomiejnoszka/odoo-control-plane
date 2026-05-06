@@ -132,11 +132,19 @@ final class OdooInstanceCrudController extends AbstractCrudController
             throw $this->createNotFoundException('Odoo instance not found.');
         }
 
-        $job = $this->ansibleJobScheduler->scheduleForInstance(
-            $instance,
-            $action,
-            $this->getRequestedBy(),
-        );
+        try {
+            $job = $this->ansibleJobScheduler->scheduleForInstance(
+                $instance,
+                $action,
+                $this->getRequestedBy(),
+            );
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('warning', $exception->getMessage());
+
+            return $this->redirectToRoute('admin_odoo_instance_detail', [
+                'entityId' => $instance->getId(),
+            ]);
+        }
 
         $this->addFlash('success', sprintf('Queued %s job #%d.', $action, $job->getId()));
 

@@ -62,7 +62,15 @@ final class AnsibleJobCrudController extends AbstractCrudController
             throw $this->createNotFoundException('Ansible job not found.');
         }
 
-        $job = $this->ansibleJobScheduler->retry($failedJob, $this->getRequestedBy());
+        try {
+            $job = $this->ansibleJobScheduler->retry($failedJob, $this->getRequestedBy());
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('warning', $exception->getMessage());
+
+            return $this->redirectToRoute('admin_ansible_job_detail', [
+                'entityId' => $failedJob->getId(),
+            ]);
+        }
 
         $this->addFlash('success', sprintf('Queued retry job #%d.', $job->getId()));
 
