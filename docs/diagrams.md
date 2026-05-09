@@ -33,7 +33,7 @@ title Odoo Control Plane MVP - Container Diagram
 Person(admin, "Admin", "Platform engineer or founder")
 
 System_Boundary(controlPlane, "Odoo Control Plane") {
-  Container(web, "Symfony Web App", "PHP 8 / Symfony / EasyAdmin", "Admin UI, CRUD screens, action validation, and job creation")
+  Container(web, "Symfony Web App", "PHP 8.4 / Symfony / EasyAdmin", "Admin UI, CRUD screens, action validation, and job creation")
   Container(worker, "Messenger Worker", "Symfony Console", "Consumes queued jobs and executes the Ansible runner service")
   ContainerDb(appDb, "Application Database", "MySQL 8", "Doctrine entities, admin data, jobs, logs, and Doctrine Messenger queue")
   Container(playbooks, "Ansible Playbooks", "YAML", "Versioned provision, restart, and update automation")
