@@ -154,7 +154,7 @@ Suggested fields:
 - `customer`
 - `server`
 - `name`
-- `domain`
+- `subdomain`
 - `odooVersion`
 - `status`
 - `databaseName`
@@ -320,4 +320,3 @@ Not included in the first MVP:
 - Monitoring and alerting
 - Kubernetes
 - Real production secret management
-

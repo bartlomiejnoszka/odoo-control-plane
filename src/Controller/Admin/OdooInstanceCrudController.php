@@ -3,8 +3,10 @@
 namespace App\Controller\Admin;
 
 use App\Automation\AnsibleJobScheduler;
+use App\Domain\OdooInstanceDomainResolver;
 use App\Entity\AnsiblePlaybook;
 use App\Entity\OdooInstance;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -24,6 +26,7 @@ final class OdooInstanceCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly AnsibleJobScheduler $ansibleJobScheduler,
+        private readonly OdooInstanceDomainResolver $domainResolver,
     ) {
     }
 
@@ -99,7 +102,15 @@ final class OdooInstanceCrudController extends AbstractCrudController
         yield ChoiceField::new('status')
             ->setChoices($this->choices(OdooInstance::STATUSES))
             ->hideOnForm();
-        yield TextField::new('domain');
+        if (in_array($pageName, [Crud::PAGE_NEW, Crud::PAGE_EDIT], true)) {
+            yield TextField::new('subdomain')
+                ->setLabel('Subdomain')
+                ->setHelp(sprintf('Base domain: %s', $this->domainResolver->getBaseDomain()));
+        } else {
+            yield TextField::new('subdomain')
+                ->setLabel('Domain')
+                ->formatValue(fn (mixed $value, OdooInstance $instance): string => $this->domainResolver->buildDomain($instance));
+        }
         yield TextField::new('odooVersion');
         yield TextField::new('databaseName')->hideOnIndex();
         yield EmailField::new('adminEmail')->hideOnIndex();
@@ -110,6 +121,24 @@ final class OdooInstanceCrudController extends AbstractCrudController
         yield DateTimeField::new('lastUpdatedAt')->hideOnForm();
         yield DateTimeField::new('createdAt')->hideOnForm();
         yield DateTimeField::new('updatedAt')->hideOnForm();
+    }
+
+    public function persistEntity(EntityManagerInterface $entityManager, mixed $entityInstance): void
+    {
+        if ($entityInstance instanceof OdooInstance) {
+            $this->normalizeSubdomain($entityInstance);
+        }
+
+        parent::persistEntity($entityManager, $entityInstance);
+    }
+
+    public function updateEntity(EntityManagerInterface $entityManager, mixed $entityInstance): void
+    {
+        if ($entityInstance instanceof OdooInstance) {
+            $this->normalizeSubdomain($entityInstance);
+        }
+
+        parent::updateEntity($entityManager, $entityInstance);
     }
 
     /**
@@ -123,6 +152,11 @@ final class OdooInstanceCrudController extends AbstractCrudController
             array_map(static fn (string $value): string => ucfirst(str_replace('_', ' ', $value)), $values),
             $values,
         );
+    }
+
+    private function normalizeSubdomain(OdooInstance $instance): void
+    {
+        $instance->setSubdomain($this->domainResolver->normalizeSubdomain($instance->getSubdomain()));
     }
 
     private function schedule(AdminContext $context, string $action): Response

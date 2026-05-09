@@ -137,6 +137,7 @@ The default `.env` is local-demo friendly:
 
 - `DATABASE_URL` uses MySQL 8 at `127.0.0.1:3306/odoo-platform`.
 - `MESSENGER_TRANSPORT_DSN` uses Doctrine transport with `auto_setup=1`.
+- `ODOO_INSTANCE_BASE_DOMAIN` is the base domain used to build Odoo instance domains from admin-entered subdomains.
 - `ANSIBLE_RUNNER_MODE` uses `simulate`, so jobs save realistic logs without requiring Ansible.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` define the single demo admin user.
 

@@ -207,7 +207,7 @@ final class SeedDemoDataCommand extends Command
                 'Acme Production',
                 $customers['acme'],
                 $servers['local'],
-                'acme.localhost',
+                'acme',
                 '17.0',
                 OdooInstance::STATUS_RUNNING,
                 'acme_prod',
@@ -220,7 +220,7 @@ final class SeedDemoDataCommand extends Command
                 'Retail Staging',
                 $customers['retail'],
                 $servers['local'],
-                'retail-staging.localhost',
+                'retail-staging',
                 '17.0',
                 OdooInstance::STATUS_DRAFT,
                 'retail_staging',
@@ -232,7 +232,7 @@ final class SeedDemoDataCommand extends Command
                 'Acme Failed Upgrade',
                 $customers['acme'],
                 $servers['edge'],
-                'upgrade-acme.localhost',
+                'upgrade-acme',
                 '18.0',
                 OdooInstance::STATUS_FAILED,
                 'acme_upgrade',
@@ -248,7 +248,7 @@ final class SeedDemoDataCommand extends Command
         string $name,
         Customer $customer,
         Server $server,
-        string $domain,
+        string $subdomain,
         string $odooVersion,
         string $status,
         string $databaseName,
@@ -266,7 +266,7 @@ final class SeedDemoDataCommand extends Command
             ->setCustomer($customer)
             ->setServer($server)
             ->setName($name)
-            ->setDomain($domain)
+            ->setSubdomain($subdomain)
             ->setOdooVersion($odooVersion)
             ->setStatus($status)
             ->setDatabaseName($databaseName)

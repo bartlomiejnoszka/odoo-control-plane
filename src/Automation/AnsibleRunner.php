@@ -2,6 +2,7 @@
 
 namespace App\Automation;
 
+use App\Domain\OdooInstanceDomainResolver;
 use App\Entity\AnsibleJob;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Exception\ProcessStartFailedException;
@@ -15,6 +16,7 @@ final readonly class AnsibleRunner
         private string $projectDir,
         #[Autowire('%env(ANSIBLE_RUNNER_MODE)%')]
         private string $runnerMode,
+        private OdooInstanceDomainResolver $domainResolver,
     ) {
     }
 
@@ -79,7 +81,7 @@ final readonly class AnsibleRunner
             sprintf('Action: %s', $job->getAction()),
             sprintf('Playbook: %s', $playbook?->getPath() ?? 'n/a'),
             sprintf('Instance: %s', $instance?->getName() ?? 'n/a'),
-            sprintf('Domain: %s', $instance?->getDomain() ?? 'n/a'),
+            sprintf('Domain: %s', null !== $instance ? $this->domainResolver->buildDomain($instance) : 'n/a'),
             sprintf('Server: %s', $server?->getHostname() ?? 'n/a'),
             sprintf('Compose project: %s', $instance?->getComposeProjectName() ?? 'n/a'),
             sprintf('Container: %s', $instance?->getContainerName() ?? 'n/a'),
@@ -114,7 +116,8 @@ final readonly class AnsibleRunner
             'odoo_instance' => [
                 'id' => $instance?->getId(),
                 'name' => $instance?->getName(),
-                'domain' => $instance?->getDomain(),
+                'subdomain' => $instance?->getSubdomain(),
+                'domain' => null !== $instance ? $this->domainResolver->buildDomain($instance) : null,
                 'odoo_version' => $instance?->getOdooVersion(),
                 'database_name' => $instance?->getDatabaseName(),
                 'admin_email' => $instance?->getAdminEmail(),

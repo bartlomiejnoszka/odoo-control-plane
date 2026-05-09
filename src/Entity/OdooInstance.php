@@ -50,10 +50,14 @@ class OdooInstance
     #[Assert\Length(max: 120)]
     private string $name = '';
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 63)]
     #[Assert\NotBlank]
-    #[Assert\Length(max: 255)]
-    private string $domain = '';
+    #[Assert\Length(max: 63)]
+    #[Assert\Regex(
+        pattern: '/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/',
+        message: 'Use only a single DNS label, such as "acme" or "retail-staging".',
+    )]
+    private string $subdomain = '';
 
     #[ORM\Column(length: 40)]
     #[Assert\NotBlank]
@@ -158,14 +162,18 @@ class OdooInstance
         return $this;
     }
 
-    public function getDomain(): string
+    public function getSubdomain(): string
     {
-        return $this->domain;
+        return $this->subdomain;
     }
 
-    public function setDomain(string $domain): self
+    public function setSubdomain(string $subdomain): self
     {
-        $this->domain = $domain;
+        $subdomain = strtolower(trim($subdomain));
+        $subdomain = preg_replace('#^https?://#', '', $subdomain) ?? $subdomain;
+        $subdomain = trim($subdomain, " \t\n\r\0\x0B./");
+
+        $this->subdomain = explode('.', $subdomain, 2)[0];
 
         return $this;
     }
