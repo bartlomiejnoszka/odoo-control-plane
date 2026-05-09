@@ -56,8 +56,14 @@ task('php-fpm:reload', function (): void {
     run('systemctl reload php8.4-fpm');
 });
 
+desc('Restart the Symfony Messenger worker');
+task('messenger:restart', function (): void {
+    run('systemctl restart plantesoftus-messenger.service');
+});
+
 before('deploy:cache:clear', 'deploy:dump-env');
 after('deploy:vendors', 'deploy:assets');
 after('deploy:cache:clear', 'database:migrate');
 after('deploy:symlink', 'php-fpm:reload');
+after('deploy:symlink', 'messenger:restart');
 after('deploy:failed', 'deploy:unlock');
