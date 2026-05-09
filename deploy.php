@@ -10,7 +10,7 @@ set('branch', 'main');
 
 set('default_timeout', 600);
 set('keep_releases', 5);
-set('odoo_instance_base_domain', static fn (): string => getenv('ODOO_INSTANCE_BASE_DOMAIN') ?: 'ogrodeus.pl');
+set('odoo_instance_base_domain', getenv('ODOO_INSTANCE_BASE_DOMAIN'));
 
 set('bin/php', '/usr/bin/php8.4');
 set('bin/composer', '{{bin/php}} /usr/local/bin/composer');
@@ -46,8 +46,8 @@ host('Plantesoftus')
     ->setRemoteUser('root')
     ->setPort(2422)
     ->setIdentityFile('~/.ssh/serverrapid_prod')
-    ->set('domain', 'odoo-control-plane.ogrodeus.pl')
-    ->set('odoo_instance_base_domain', static fn (): string => getenv('ODOO_INSTANCE_BASE_DOMAIN') ?: 'ogrodeus.pl')
+    ->set('domain', 'odoo-control-plane.'. getenv('ODOO_INSTANCE_BASE_DOMAIN') )
+    ->set('odoo_instance_base_domain', getenv('ODOO_INSTANCE_BASE_DOMAIN') )
     ->setDeployPath('/var/www/plantesoftus');
 
 desc('Compile Symfony AssetMapper assets');
