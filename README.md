@@ -30,6 +30,7 @@ Backups and restores are intentionally out of scope for the first MVP.
 
 - [Architecture](docs/architecture.md)
 - [Architecture Requirements](docs/architecture-requirements.md)
+- [Diagrams](docs/diagrams.md)
 - [Interview Demo Notes](docs/interview-demo.md)
 - [Future Prompts](docs/prompts/future-prompts.md)
 - [ADRs](docs/adr)
