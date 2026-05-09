@@ -44,6 +44,7 @@ host('Plantesoftus')
     ->setRemoteUser('root')
     ->setPort(2422)
     ->setIdentityFile('~/.ssh/serverrapid_prod')
+    ->set('domain', 'odoo-control-plane.ogrodeus.pl')
     ->setDeployPath('/var/www/plantesoftus');
 
 desc('Compile Symfony AssetMapper assets');
