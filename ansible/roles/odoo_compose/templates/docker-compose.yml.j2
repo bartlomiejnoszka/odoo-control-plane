@@ -28,7 +28,7 @@ services:
       com.odoo-control-plane.instance-id: "{{ odoo_instance.id }}"
       com.odoo-control-plane.instance-name: "{{ odoo_instance.name }}"
       com.odoo-control-plane.domain: "{{ odoo_compose_domain }}"
-{% if odoo_compose_odoo_port | length > 0 %}
+{% if odoo_compose_odoo_port | string | length > 0 %}
     ports:
       - "{{ odoo_compose_odoo_port }}:8069"
 {% endif %}

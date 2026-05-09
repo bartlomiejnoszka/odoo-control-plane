@@ -13,7 +13,14 @@
 
 - name: Pull Odoo Docker Compose images
   ansible.builtin.command:
-    cmd: "docker compose -p {{ odoo_compose_project_name }} -f {{ odoo_compose_file }} pull"
+    argv:
+      - docker
+      - compose
+      - -p
+      - "{{ odoo_compose_project_name }}"
+      - -f
+      - "{{ odoo_compose_file }}"
+      - pull
     chdir: "{{ odoo_compose_project_dir }}"
   register: odoo_compose_pull
   changed_when: "'Downloaded newer image' in odoo_compose_pull.stdout or 'Pull complete' in odoo_compose_pull.stdout"
@@ -21,7 +28,15 @@
 
 - name: Apply Odoo Docker Compose update
   ansible.builtin.command:
-    cmd: "docker compose -p {{ odoo_compose_project_name }} -f {{ odoo_compose_file }} up -d"
+    argv:
+      - docker
+      - compose
+      - -p
+      - "{{ odoo_compose_project_name }}"
+      - -f
+      - "{{ odoo_compose_file }}"
+      - up
+      - -d
     chdir: "{{ odoo_compose_project_dir }}"
   register: odoo_compose_update
   changed_when: "'Started' in odoo_compose_update.stdout or 'Created' in odoo_compose_update.stdout or 'Recreated' in odoo_compose_update.stdout or 'Running' in odoo_compose_update.stdout"

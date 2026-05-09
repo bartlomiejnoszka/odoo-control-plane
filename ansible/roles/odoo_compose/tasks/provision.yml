@@ -13,10 +13,61 @@
 
 - name: Start Odoo Docker Compose project
   ansible.builtin.command:
-    cmd: "docker compose -p {{ odoo_compose_project_name }} -f {{ odoo_compose_file }} up -d"
+    argv:
+      - docker
+      - compose
+      - -p
+      - "{{ odoo_compose_project_name }}"
+      - -f
+      - "{{ odoo_compose_file }}"
+      - up
+      - -d
     chdir: "{{ odoo_compose_project_dir }}"
   register: odoo_compose_up
   changed_when: "'Started' in odoo_compose_up.stdout or 'Created' in odoo_compose_up.stdout or 'Recreated' in odoo_compose_up.stdout or 'Running' in odoo_compose_up.stdout"
+  when: odoo_compose_available
+
+- name: Initialize Odoo base database
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - -p
+      - "{{ odoo_compose_project_name }}"
+      - -f
+      - "{{ odoo_compose_file }}"
+      - exec
+      - -T
+      - odoo
+      - odoo
+      - -i
+      - base
+      - -d
+      - "{{ odoo_compose_database_name }}"
+      - --db_host=db
+      - --db_user=odoo
+      - "--db_password={{ odoo_compose_db_password }}"
+      - --without-demo=all
+      - --stop-after-init
+    chdir: "{{ odoo_compose_project_dir }}"
+  register: odoo_compose_init
+  changed_when: "'Modules loaded' in odoo_compose_init.stdout"
+  when: odoo_compose_available
+
+- name: Restart Odoo after base initialization
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - -p
+      - "{{ odoo_compose_project_name }}"
+      - -f
+      - "{{ odoo_compose_file }}"
+      - restart
+      - odoo
+    chdir: "{{ odoo_compose_project_dir }}"
+  register: odoo_compose_restart_after_init
+  changed_when: odoo_compose_restart_after_init.rc == 0
   when: odoo_compose_available
 
 - name: Report generated Compose file

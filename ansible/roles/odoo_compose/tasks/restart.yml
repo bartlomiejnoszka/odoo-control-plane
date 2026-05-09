@@ -13,7 +13,14 @@
 
 - name: Restart Odoo Docker Compose project
   ansible.builtin.command:
-    cmd: "docker compose -p {{ odoo_compose_project_name }} -f {{ odoo_compose_file }} restart"
+    argv:
+      - docker
+      - compose
+      - -p
+      - "{{ odoo_compose_project_name }}"
+      - -f
+      - "{{ odoo_compose_file }}"
+      - restart
     chdir: "{{ odoo_compose_project_dir }}"
   register: odoo_compose_restart
   changed_when: odoo_compose_restart.rc == 0
